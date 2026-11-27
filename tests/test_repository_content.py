@@ -2179,10 +2179,9 @@ def test_checkout_page_lists_only_the_refunded_order():
 # a reader picks the right colour without opening the screenshot.
 BANNER_PAGE = REPO_ROOT / "BANNER.md"
 BANNER_COLOUR_NAME = "深红色"
-BANNER_COLOUR_HEX = "#B01C1B"
-# The screenshot carries no design token, so the page marks the colour value as
-# an approximation a design file can replace.
-BANNER_APPROXIMATE_NOTE = "近似值"
+BANNER_COLOUR_HEX = "#C62828"
+# The colour comes from the design file, and the page says so.
+BANNER_APPROXIMATE_NOTE = "设计稿"
 
 
 def test_banner_page_states_the_error_banner_colour():
@@ -2204,7 +2203,7 @@ def test_banner_page_states_the_error_banner_colour():
         f"got paragraphs: {paragraphs!r}"
     )
     assert BANNER_APPROXIMATE_NOTE in _read(BANNER_PAGE), (
-        f"BANNER.md must mark the hex value {BANNER_COLOUR_HEX!r} as an "
+        f"BANNER.md must say the hex value {BANNER_COLOUR_HEX!r} comes from the "
         f"{BANNER_APPROXIMATE_NOTE!r}"
     )
 
