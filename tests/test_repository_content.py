@@ -2654,3 +2654,22 @@ def test_gate0881_file_holds_only_ok():
         f"GATE0881.txt must hold only {GATE0881_CONTENT!r} followed by one "
         f"newline, got {text!r}"
     )
+
+
+# Issue #557: the repository root carries GATE0776.txt whose entire content is
+# the single line `ok`, so a reader who opens it sees one line without extra
+# text, a second line or a blank line.
+GATE0776_FILE = REPO_ROOT / "GATE0776.txt"
+GATE0776_CONTENT = "ok"
+
+
+def test_gate0776_file_holds_only_ok():
+    """Issue #557: GATE0776.txt exists at the root and is exactly one line, ok."""
+    assert GATE0776_FILE.is_file(), (
+        "GATE0776.txt must exist at the repository root"
+    )
+    text = GATE0776_FILE.read_text(encoding="utf-8")
+    assert text == f"{GATE0776_CONTENT}\n", (
+        f"GATE0776.txt must hold only {GATE0776_CONTENT!r} followed by one "
+        f"newline, got {text!r}"
+    )
