@@ -2711,4 +2711,3 @@ def test_gate0778_file_holds_only_ok():
         f"GATE0778.txt must hold only {GATE0778_CONTENT!r} followed by one "
         f"newline, got {text!r}"
     )
-
