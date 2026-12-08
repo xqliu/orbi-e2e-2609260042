@@ -9860,3 +9860,16 @@ def test_summary_and_refunds_summary_drop_nothing_without_a_window(
     assert sum(count for count, _ in refund_totals.values()) == 2
     assert sum(amount for _, amount in refund_totals.values()) == 300
 
+
+
+@pytest.mark.parametrize("command", ["summary", "refunds-summary"])
+def test_inverted_window_fails_with_exit_code_2(
+    live_key, stripe_window_lists, capsys, command
+):
+    """A --days start later than --until is refused instead of printing zeros."""
+    assert stripe_payments.main(
+        [command, "--days", "3", "--until", "2026-10-01"]
+    ) == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "the window start is after --until" in captured.err
