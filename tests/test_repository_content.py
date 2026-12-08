@@ -2730,3 +2730,42 @@ def test_gate0780_file_holds_only_ok():
         f"GATE0780.txt must hold only {GATE0780_CONTENT!r} followed by one "
         f"newline, got {text!r}"
     )
+
+
+# Issue #571: the repository root carries AGENTS.md, whose
+# `## Writing requirements` section holds one rule: a ticket that adds a
+# `--days N` option must write down the input-boundary checks below, so the
+# next delivery cannot ship `--days` with only its happy path documented.
+AGENTS = REPO_ROOT / "AGENTS.md"
+AGENTS_WRITING_HEADING = "## Writing requirements"
+
+
+def test_agents_md_requires_days_input_boundary_rule():
+    """Issue #571: the AGENTS.md writing rule names every --days boundary check."""
+    text = _read(AGENTS)
+    assert f"\n{AGENTS_WRITING_HEADING}\n" in text, (
+        f"AGENTS.md must carry a {AGENTS_WRITING_HEADING!r} section"
+    )
+    body = text.split(f"\n{AGENTS_WRITING_HEADING}\n", 1)[1].split("\n## ", 1)[0]
+    # One rule, stated as three numbered points under the rule bullet.
+    assert body.count("\n- ") == 1, (
+        f"the {AGENTS_WRITING_HEADING!r} section must hold exactly one rule, "
+        f"got {body.count(chr(10) + '- ')} top-level bullets"
+    )
+    points = re.split(r"\n  \d\. ", body)[1:]
+    assert len(points) == 3, (
+        f"the rule must state three points, got {len(points)}: {body!r}"
+    )
+    positive_integer, empty_window, shared_function = points
+    for word in ("--days N", "正整数", "非整数", "0", "负数", "退出码 2", "错误行"):
+        assert word in positive_integer, (
+            f"point 1 must require the positive-integer check, missing {word!r}"
+        )
+    for word in ("--days N", "--until", "窗口为空", "退出码 2", "零值合计"):
+        assert word in empty_window, (
+            f"point 2 must require the empty-window error, missing {word!r}"
+        )
+    for word in ("公共函数", "所有调用方", "每个子命令"):
+        assert word in shared_function, (
+            f"point 3 must require the shared boundary parser, missing {word!r}"
+        )
