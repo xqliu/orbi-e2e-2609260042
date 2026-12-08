@@ -2732,30 +2732,42 @@ def test_gate0780_file_holds_only_ok():
 
 
 # Issue #571: the repository root carries AGENTS.md, whose
-# `## Writing requirements` section holds one rule: a ticket that adds a
-# `--days N` option must write down the input-boundary checks below, so the
-# next delivery cannot ship `--days` with only its happy path documented.
+# `## Writing requirements` section holds the ticket-writing rules every
+# delivery reads.  The first rule asks a ticket that adds a `--days N`
+# option to write down the input-boundary checks below, so the next delivery
+# cannot ship `--days` with only its happy path documented.
 AGENTS = REPO_ROOT / "AGENTS.md"
 AGENTS_WRITING_HEADING = "## Writing requirements"
 
 
-def test_agents_md_requires_days_input_boundary_rule():
-    """Issue #571: the AGENTS.md writing rule names every --days boundary check."""
+def _agents_writing_rules():
+    """Return the top-level rule bullets of the AGENTS.md writing section."""
     text = _read(AGENTS)
     assert f"\n{AGENTS_WRITING_HEADING}\n" in text, (
         f"AGENTS.md must carry a {AGENTS_WRITING_HEADING!r} section"
     )
     body = text.split(f"\n{AGENTS_WRITING_HEADING}\n", 1)[1].split("\n## ", 1)[0]
-    # One rule, stated as three numbered points under the rule bullet.
-    assert body.count("\n- ") == 1, (
-        f"the {AGENTS_WRITING_HEADING!r} section must hold exactly one rule, "
-        f"got {body.count(chr(10) + '- ')} top-level bullets"
+    return re.split(r"\n- ", body)[1:]
+
+
+def _agents_writing_rule(marker):
+    """Return the single writing rule whose bullet carries `marker`."""
+    rules = [rule for rule in _agents_writing_rules() if marker in rule]
+    assert len(rules) == 1, (
+        f"the {AGENTS_WRITING_HEADING!r} section must hold exactly one rule "
+        f"mentioning {marker!r}, got {len(rules)}"
     )
-    points = re.split(r"\n  \d\. ", body)[1:]
+    rule = rules[0]
+    points = re.split(r"\n  \d\. ", rule)[1:]
     assert len(points) == 3, (
-        f"the rule must state three points, got {len(points)}: {body!r}"
+        f"the rule must state three points, got {len(points)}: {rule!r}"
     )
-    positive_integer, empty_window, shared_function = points
+    return points
+
+
+def test_agents_md_requires_days_input_boundary_rule():
+    """Issue #571: the AGENTS.md writing rule names every --days boundary check."""
+    positive_integer, empty_window, shared_function = _agents_writing_rule("--days N")
     for word in ("--days N", "正整数", "非整数", "0", "负数", "退出码 2", "错误行"):
         assert word in positive_integer, (
             f"point 1 must require the positive-integer check, missing {word!r}"
@@ -2767,4 +2779,37 @@ def test_agents_md_requires_days_input_boundary_rule():
     for word in ("公共函数", "所有调用方", "每个子命令"):
         assert word in shared_function, (
             f"point 3 must require the shared boundary parser, missing {word!r}"
+        )
+
+
+# Issue #574: a ticket that picks a design token value (a colour and so on)
+# must carry the authoritative source and the exact value in its acceptance
+# criteria; a subjective word or a value eyeballed from a screenshot cannot
+# stand in for it, and a screenshot-only ticket must ask design first.
+def test_agents_md_requires_design_token_source_rule():
+    """Issue #574: the AGENTS.md writing rule requires the exact token value."""
+    source_and_value, no_substitutes, ask_design = _agents_writing_rule("设计令牌")
+    for word in ("权威来源", "设计稿", "确切取值", "十六进制色号", "验收条件"):
+        assert word in source_and_value, (
+            f"point 1 must require the source and exact value in the "
+            f"acceptance criteria, missing {word!r}"
+        )
+    for word in ("主观描述", "截图", "近似", "不能替代", "验收依据"):
+        assert word in no_substitutes, (
+            f"point 2 must forbid subjective and approximate values, "
+            f"missing {word!r}"
+        )
+    for word in ("只有截图", "设计", "确认", "近似值"):
+        assert word in ask_design, (
+            f"point 3 must require asking design first, missing {word!r}"
+        )
+    # The rule speaks by category: no concrete colour value, file name or
+    # command name may leak into it (the Issue's evidence keeps those).
+    rule = "".join((source_and_value, no_substitutes, ask_design))
+    assert not re.search(r"#[0-9A-Fa-f]{3,8}", rule), (
+        f"the design-token rule must not name a concrete colour value: {rule!r}"
+    )
+    for name in ("AGENTS.md", "CHECKOUT.md", "REFUNDS.md", "stripe_payments.py"):
+        assert name not in rule, (
+            f"the design-token rule must not name the file {name!r}"
         )
