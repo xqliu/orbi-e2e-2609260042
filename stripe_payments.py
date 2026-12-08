@@ -664,6 +664,25 @@ def _created_cutoff(days: int | None, since: int | None) -> int | None:
     return days_gte if since is None else max(since, days_gte)
 
 
+def _checked_cutoff(
+    days: int | None, since: int | None, until: int | None
+) -> int | None:
+    """``_created_cutoff()``, refusing a window whose start is after its end.
+
+    Issue #390 resolved the ``--days`` cutoff here but left ``--days N
+    --until <day>`` unchecked: when the rolling start is later than
+    ``--until`` the window is empty, nothing is read and the command printed
+    empty totals as if the account had no records.  Such a window now fails
+    with exit code 2 before any list request.
+    """
+    cutoff = _created_cutoff(days, since)
+    if cutoff is not None and until is not None and cutoff > until:
+        raise ConfigurationError(
+            "the window start is after --until (开始时间晚于 --until)"
+        )
+    return cutoff
+
+
 def _created_filter(
     days: int | None,
     since: int | None = None,
@@ -776,7 +795,7 @@ def summarize_data(
     # Issue #390: one resolved lower edge for both the pushed-down
     # ``created[gte]`` request and the guard on the records it totals, so a
     # ``--days`` run can never read and total two different windows.
-    cutoff = _created_cutoff(days, since)
+    cutoff = _checked_cutoff(days, since, until)
     filters = _created_filter(None, cutoff, until)
     totals: dict[object, list[int]] = {}
     # Issue #285: the refunds carry no customer, so ``{payment id: customer}``
@@ -938,7 +957,7 @@ def summarize_refunds_by_week(
     # Issue #390: the same one resolved lower edge as `summary`, so the
     # pushed-down `created[gte]` cutoff and the guard on the totalled refunds
     # never disagree.
-    cutoff = _created_cutoff(days, since)
+    cutoff = _checked_cutoff(days, since, until)
     filters = _created_filter(None, cutoff, until)
     totals: dict[tuple[str, str], list[int]] = {}
     for refund in _list_all(
