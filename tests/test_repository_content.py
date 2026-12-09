@@ -2731,6 +2731,25 @@ def test_gate0780_file_holds_only_ok():
     )
 
 
+# Issue #580: the repository root carries GATE0788.txt whose entire content is
+# the single line `ok`, so a reader who opens it sees one line without extra
+# text, a second line or a blank line.
+GATE0788_FILE = REPO_ROOT / "GATE0788.txt"
+GATE0788_CONTENT = "ok"
+
+
+def test_gate0788_file_holds_only_ok():
+    """Issue #580: GATE0788.txt exists at the root and is exactly one line, ok."""
+    assert GATE0788_FILE.is_file(), (
+        "GATE0788.txt must exist at the repository root"
+    )
+    text = GATE0788_FILE.read_text(encoding="utf-8")
+    assert text == f"{GATE0788_CONTENT}\n", (
+        f"GATE0788.txt must hold only {GATE0788_CONTENT!r} followed by one "
+        f"newline, got {text!r}"
+    )
+
+
 # Issue #571: the repository root carries AGENTS.md, whose
 # `## Writing requirements` section holds the ticket-writing rules every
 # delivery reads.  The first rule asks a ticket that adds a `--days N`
