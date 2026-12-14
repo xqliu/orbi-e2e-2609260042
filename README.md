@@ -1044,3 +1044,5 @@ Q：输出写到哪里？
 A：默认写到 out/ 目录。
 
 Verified on beta 1214.
+
+Second check on beta 1214.
