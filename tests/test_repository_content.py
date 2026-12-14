@@ -165,6 +165,9 @@ README_TRIAL_CHECK_LINE = "Trial check (2026-11-18)"
 README_TEST_COMMAND_LINE = "测试命令：`python -m pytest`"
 # Issue #455 appends this exact line as the new README final line.
 README_LAST_LINE = "- 2026-11-21: C4 label check."
+# Issue #601 appends this exact line as the README final line, after the FAQ
+# section, so the FAQ answer stays in the README but is no longer the last line.
+README_VERIFIED_LINE = "Verified on beta 1214."
 # Issue #455 closes the README with a `## Changelog` section holding that line.
 README_CHANGELOG_HEADING = "## Changelog"
 ISSUE_TEMPLATE_SECTIONS = (
@@ -508,11 +511,16 @@ def test_readme_states_the_test_command_up_front():
 
 
 def test_readme_ends_with_the_faq_answer_and_keeps_the_notes():
-    """Issue #527: the README ends with the appended FAQ answer."""
+    """Issue #527/#601: the README ends with the appended verification line."""
     lines = [line for line in _read(README).splitlines() if line.strip()]
-    assert lines[-1] == README_FAQ_OUTPUT_ANSWER, (
-        f"the README must end with the {README_FAQ_OUTPUT_ANSWER!r} line, "
+    assert lines[-1] == README_VERIFIED_LINE, (
+        f"the README must end with the {README_VERIFIED_LINE!r} line, "
         f"got {lines[-1]!r}"
+    )
+    # Issue #527's last FAQ answer stays in the README right above the new
+    # final line, so appending the line does not drop the FAQ section.
+    assert README_FAQ_OUTPUT_ANSWER in lines, (
+        f"the README must still carry the {README_FAQ_OUTPUT_ANSWER!r} line"
     )
     # Issue #455's changelog line stays in the README, right above the new
     # FAQ section, so appending the section does not drop it.
@@ -2074,14 +2082,19 @@ def test_readme_ends_with_the_issue_527_faq_section():
         )
     )
     text = _read(README).rstrip("\n")
-    assert text.endswith(f"\n{expected}"), (
-        f"the README must end with the appended {README_FAQ_HEADING!r} section, "
-        f"got {text[-len(expected):]!r}"
+    # Issue #601 appends its verification line after the FAQ section, so the
+    # section stays intact right above the README's new final line.
+    assert text.endswith(f"\n{expected}\n\n{README_VERIFIED_LINE}"), (
+        f"the README must end with the appended {README_FAQ_HEADING!r} section "
+        f"followed by {README_VERIFIED_LINE!r}, got {text[-len(expected):]!r}"
     )
     # The section is one `## ` block with exactly the two `Q：` questions and
     # their `A：` answers, so the reader sees the mockup's content unchanged.
     lines = [line for line in expected.splitlines() if line.strip()]
     tail = text.rsplit(f"\n{README_FAQ_HEADING}\n", 1)[-1]
+    # Issue #601 closes the file after the FAQ section, so its own line is not
+    # part of the section's content.
+    tail = tail.rsplit(f"\n\n{README_VERIFIED_LINE}", 1)[0]
     assert [line for line in tail.splitlines() if line.strip()] == lines[1:], (
         "the appended FAQ section must hold exactly the two question/answer "
         f"pairs, got {[line for line in tail.splitlines() if line.strip()]!r}"
