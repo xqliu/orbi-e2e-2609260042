@@ -1046,3 +1046,5 @@ A：默认写到 out/ 目录。
 Verified on beta 1214.
 
 Second check on beta 1214.
+
+Verified #4355 on beta.
