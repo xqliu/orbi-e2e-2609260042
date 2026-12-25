@@ -180,6 +180,9 @@ README_VERIFIED_4361_LINE = "Verified #4361 on beta."
 # Issue #609 appends this exact line as the new README final line, right after
 # the Issue #607 verification line, so that line stays in the README.
 README_VERIFIED_4381_LINE = "Verified #4381 on beta."
+# Issue #611 appends this exact line as the new README final line, right after
+# the Issue #609 verification line, so that line stays in the README.
+README_VERIFIED_ENGINE_V0795_LINE = "Verified engine v0.7.95 on beta."
 # Issue #455 closes the README with a `## Changelog` section holding that line.
 README_CHANGELOG_HEADING = "## Changelog"
 ISSUE_TEMPLATE_SECTIONS = (
@@ -523,11 +526,16 @@ def test_readme_states_the_test_command_up_front():
 
 
 def test_readme_ends_with_the_faq_answer_and_keeps_the_notes():
-    """Issue #527/#601/#603/#605/#607/#609: the README ends with the check lines."""
+    """Issue #527/#601/#603/#605/#607/#609/#611: the README ends with the check lines."""
     lines = [line for line in _read(README).splitlines() if line.strip()]
-    assert lines[-1] == README_VERIFIED_4381_LINE, (
-        f"the README must end with the {README_VERIFIED_4381_LINE!r} line, "
+    assert lines[-1] == README_VERIFIED_ENGINE_V0795_LINE, (
+        f"the README must end with the {README_VERIFIED_ENGINE_V0795_LINE!r} line, "
         f"got {lines[-1]!r}"
+    )
+    # Issue #609's verification line stays in the README right above the new
+    # final line, so appending the check line does not drop it.
+    assert README_VERIFIED_4381_LINE in lines, (
+        f"the README must still carry the {README_VERIFIED_4381_LINE!r} line"
     )
     # Issue #607's verification line stays in the README right above the new
     # final line, so appending the check line does not drop it.
@@ -2114,18 +2122,20 @@ def test_readme_ends_with_the_issue_527_faq_section():
         )
     )
     text = _read(README).rstrip("\n")
-    # Issue #601/#603/#605/#607/#609 append their check lines after the FAQ
-    # section, so the section stays intact right above the README's new final
-    # line.
+    # Issue #601/#603/#605/#607/#609/#611 append their check lines after the
+    # FAQ section, so the section stays intact right above the README's new
+    # final line.
     assert text.endswith(
         f"\n{expected}\n\n{README_VERIFIED_LINE}\n\n{README_SECOND_CHECK_LINE}"
         f"\n\n{README_VERIFIED_4355_LINE}\n\n{README_VERIFIED_4361_LINE}"
         f"\n\n{README_VERIFIED_4381_LINE}"
+        f"\n\n{README_VERIFIED_ENGINE_V0795_LINE}"
     ), (
         f"the README must end with the appended {README_FAQ_HEADING!r} section "
         f"followed by {README_VERIFIED_LINE!r}, {README_SECOND_CHECK_LINE!r}, "
-        f"{README_VERIFIED_4355_LINE!r}, {README_VERIFIED_4361_LINE!r} and "
-        f"{README_VERIFIED_4381_LINE!r}, got {text[-len(expected):]!r}"
+        f"{README_VERIFIED_4355_LINE!r}, {README_VERIFIED_4361_LINE!r}, "
+        f"{README_VERIFIED_4381_LINE!r} and "
+        f"{README_VERIFIED_ENGINE_V0795_LINE!r}, got {text[-len(expected):]!r}"
     )
     # The section is one `## ` block with exactly the two `Q：` questions and
     # their `A：` answers, so the reader sees the mockup's content unchanged.
