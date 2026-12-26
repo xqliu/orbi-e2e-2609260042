@@ -21,6 +21,8 @@ python -m pytest -q
 
 测试全部通过时，最后一行会是形如 `181 passed in 63.93s` 的汇总，且没有 `failed`。
 
+测试大约需要一分钟。
+
 ## Usage
 
 在仓库根目录执行下面这一条命令即可运行本仓库的主脚本 `stripe_payments.py`（第一次运行前先装依赖
